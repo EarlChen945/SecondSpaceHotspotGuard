@@ -1,0 +1,6 @@
+id=secondspace_hotspot_guard
+name=分身热点保活
+version=v6.0
+versionCode=6
+author=Ronrole
+description=切换小米手机分身(第二空间)后自动恢复 Wi-Fi 热点; 热点控制复用 HotspotPlus 的 hotspotctl.dex
