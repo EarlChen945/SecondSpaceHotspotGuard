@@ -1,13 +1,13 @@
 #!/system/bin/sh
 # 热点状态检测 / 恢复公共函数
-# 作者: Ronrole
-# hotspotctl.dex 来自 0730aa/HotspotPlus (bin/hotspotctl.dex), 此处随模块附带并致谢。
+# 作者：Ronrole
+# hotspotctl.dex 来自 0730aa/HotspotPlus（bin/hotspotctl.dex），此处随模块附带并致谢。
 
 MODDIR=${MODDIR:-/data/adb/modules/secondspace_hotspot_guard}
 DEX="$MODDIR/files/hotspotctl.dex"
 
-# 问系统网络共享服务: 有处于 TetheredState / LocalHotspotState 的无线网卡返回 0,
-# 明确没有返回 1, 系统答不上来返回 2。
+# 问系统网络共享服务：有处于 TetheredState / LocalHotspotState 的无线网卡返回 0，
+# 明确没有返回 1，系统答不上来返回 2。
 _ap_tethered() {
   sdk=$(getprop ro.build.version.sdk 2>/dev/null)
   if [ "${sdk:-0}" -ge 30 ] 2>/dev/null; then
@@ -34,7 +34,7 @@ _ap_tethered() {
   return 1
 }
 
-# 按网卡名/网关猜(仅在系统服务答不上来时用)
+# 按网卡名/网关猜（仅在系统服务答不上来时用）
 _ap_guess() {
   if ifconfig 2>/dev/null | grep -qE '^(ap0|wlan1|softap0|swlan0|uap0|ap_br0)'; then
     return 0
@@ -53,7 +53,7 @@ _ap_guess() {
   return 1
 }
 
-# 轻量检测: 只问 tethering 服务, 不起 app_process
+# 轻量检测：只问 tethering 服务，不起 app_process
 ap_up_fast() {
   _ap_tethered
   r=$?
@@ -61,7 +61,7 @@ ap_up_fast() {
   _ap_guess
 }
 
-# 问 WifiManager 热点状态, 13=已开启; 把结果放到 AP_SYS_STATE
+# 问 WifiManager 热点状态，13=已开启；把结果放到 AP_SYS_STATE
 ap_sys_state() {
   AP_SYS_STATE=""
   [ -f "$DEX" ] || return 1
