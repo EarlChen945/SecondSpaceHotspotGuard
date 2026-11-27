@@ -1,6 +1,5 @@
 #!/system/bin/sh
 # Magisk / KernelSU 开机启动
-# 作者: Ronrole
 MODDIR=${0%/*}
 DATA=/data/adb/ss_hotspot_guard
 
