@@ -1,8 +1,8 @@
 #!/system/bin/sh
-# 分身热点保活守护进程  作者: Ronrole
+# 分身热点保活守护进程  作者：Ronrole
 #
-# 策略: 只在「用户切换后的守护窗口」内自动恢复热点。
-# 窗口外热点被关掉(例如下拉状态栏手动关闭)一律视为手动操作, 不再自动拉起。
+# 策略：只在「用户切换后的守护窗口」内自动恢复热点。
+# 窗口外热点被关掉（例如下拉状态栏手动关闭）一律视为手动操作，不再自动拉起。
 
 MODDIR=${MODDIR:-/data/adb/modules/secondspace_hotspot_guard}
 . "$MODDIR/files/ap.sh"
@@ -42,7 +42,7 @@ user_name() {
   case "$1" in
     0) echo "主设备用户" ;;
     10) echo "分身用户" ;;
-    999) echo "分身用户(XSpace)" ;;
+    999) echo "分身用户（XSpace）" ;;
     *) echo "用户 $1" ;;
   esac
 }
@@ -50,7 +50,7 @@ user_name() {
 force_on() {
   i=1
   while [ "$i" -le "$MAX_RETRY" ]; do
-    log "  force_on: binder startTethering(第 $i 次)"
+    log "  force_on: binder startTethering（第 $i 次）"
     ctl_ap on >> "$LOG" 2>&1
     sleep 1
     if ap_up; then return 0; fi
@@ -68,9 +68,9 @@ force_on() {
   return 1
 }
 
-# 读取最近一次「SystemUI 手动关闭热点」的记录指纹(日期+时间)。
-# 下拉状态栏点热点图标关闭时, 系统会记录 stopTethering calling: com.android.systemui;
-# 切换用户导致的热点关闭没有这条记录, 据此区分手动/系统关闭。
+# 读取最近一次「SystemUI 手动关闭热点」的记录指纹（日期+时间）。
+# 下拉状态栏点热点图标关闭时，系统会记录 stopTethering calling: com.android.systemui；
+# 切换用户导致的热点关闭没有这条记录，据此区分手动/系统关闭。
 last_manual_off() {
   dumpsys tethering 2>/dev/null \
     | grep "stopTethering calling: com.android.systemui" \
@@ -93,13 +93,13 @@ write_status() {
   {
     echo "分身热点保活 - 作者 Ronrole"
     echo "更新时间: $(date '+%Y-%m-%d %H:%M:%S')"
-    echo "当前用户为: $(user_name "$CURRENT_USER")"
+    echo "当前用户为：$(user_name "$CURRENT_USER")"
     AP_TEXT
     NOW=$(date +%s)
     if [ "$GUARD_UNTIL" -gt "$NOW" ] 2>/dev/null; then
-      echo "守护窗口: 开启中(剩余 $((GUARD_UNTIL - NOW)) 秒, 掉线会自动拉起)"
+      echo "守护窗口：开启中（剩余 $((GUARD_UNTIL - NOW)) 秒，掉线会自动拉起）"
     else
-      echo "守护窗口: 未开启(手动关闭热点不会自动拉起)"
+      echo "守护窗口：未开启（手动关闭热点不会自动拉起）"
     fi
     echo "--- 最近日志 ---"
     tail -20 "$LOG" 2>/dev/null
@@ -113,11 +113,11 @@ while :; do
   U=$(cur_user)
   NOW=$(date +%s)
 
-  # 检测是否有新的「SystemUI 手动关闭热点」记录: 有则取消守护窗口,
-  # 尊重用户手动操作, 窗口内也不再拉起。
+  # 检测是否有新的「SystemUI 手动关闭热点」记录：有则取消守护窗口，
+  # 尊重用户手动操作，窗口内也不再拉起。
   MO=$(last_manual_off)
   if [ -n "$MO" ] && [ "$MO" != "$LAST_MANUAL_OFF" ]; then
-    log "检测到手动关闭热点($MO), 取消守护窗口, 不再自动拉起"
+    log "检测到手动关闭热点（$MO），取消守护窗口，不再自动拉起"
     LAST_MANUAL_OFF=$MO
     GUARD_UNTIL=0
     DESIRED=off
@@ -126,20 +126,20 @@ while :; do
     continue
   fi
 
-  # 用户切换: 用上一轮缓存的热点状态判断(切换瞬间系统可能已经把热点关了,
-  # 现场再查会得到 off, 导致误判为"切换前就没开")
+  # 用户切换：用上一轮缓存的热点状态判断（切换瞬间系统可能已经把热点关了，
+  # 现场再查会得到 off，导致误判为"切换前就没开"）
   if [ -n "$U" ] && [ "$U" != "$CURRENT_USER" ]; then
     PRE=$LAST_AP
-    log "用户切换 $CURRENT_USER -> $U($(user_name "$CURRENT_USER") -> $(user_name "$U")), 切换前热点=$PRE(缓存)"
+    log "用户切换 $CURRENT_USER -> $U（$(user_name "$CURRENT_USER") -> $(user_name "$U")），切换前热点=$PRE（缓存）"
     CURRENT_USER=$U
     if [ "$ALWAYS_RESTORE" = "true" ] || [ "$PRE" = "on" ]; then
       GUARD_UNTIL=$((NOW + GUARD_SECONDS))
       DESIRED=on
-      log "进入守护窗口 ${GUARD_SECONDS}s(窗口内掉线会自动拉起)"
+      log "进入守护窗口 ${GUARD_SECONDS}s（窗口内掉线会自动拉起）"
     else
       GUARD_UNTIL=0
       DESIRED=off
-      log "切换前热点未开启, 不进入守护窗口"
+      log "切换前热点未开启，不进入守护窗口"
     fi
     write_status
     continue
@@ -149,27 +149,29 @@ while :; do
     LAST_AP=on
     if [ "$DESIRED" != "on" ]; then
       DESIRED=on
-      log "热点已开启(手动/系统开启), 当前不处于守护窗口"
+      log "热点已开启（手动/系统开启），当前不处于守护窗口"
       write_status
     fi
     rotate_log
     continue
   fi
 
-  # 热点不在线(更新缓存: 只有非切换导致的持续关闭才算 off)
+  # 热点不在线（更新缓存：只有非切换导致的持续关闭才算 off）
   LAST_AP=off
   if [ "$GUARD_UNTIL" -gt "$NOW" ]; then
-    log "守护窗口内热点掉线, 开始拉起(user=$CURRENT_USER / $(user_name "$CURRENT_USER"))"
+    # 窗口内：系统切用户导致的掉线，自动拉起
+    log "守护窗口内热点掉线，开始拉起（user=$CURRENT_USER / $(user_name "$CURRENT_USER")）"
     ap_no_auto_off >> "$LOG" 2>&1
     if force_on; then
       log "拉起成功"
     else
-      log "本轮拉起失败, 下轮继续"
+      log "本轮拉起失败，下轮继续"
     fi
     write_status
   else
+    # 窗口外：一律视为手动关闭，不再拉起
     if [ "$DESIRED" != "off" ]; then
-      log "热点被关闭(守护窗口外), 判定为手动关闭, 不再自动拉起"
+      log "热点被关闭（守护窗口外），判定为手动关闭，不再自动拉起"
       DESIRED=off
       write_status
     fi
